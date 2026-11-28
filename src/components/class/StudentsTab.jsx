@@ -191,7 +191,7 @@ export default function StudentsTab({ cls, students, marks, editableSubjects, ca
               <tbody>
                 <AnimatePresence initial={false}>
                   {shown.map((s, i) => (
-                    <motion.tr key={s._id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: Math.min(i * 0.025, 0.3) }}
+                    <motion.tr key={s._id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: Math.min(i * 0.025, 0.3) }}
                       onClick={() => setOpen(s)} className="border-b border-slate-100 last:border-0 hover:bg-brand-50/40 cursor-pointer transition group">
                       <td className="px-5 py-3 font-bold text-brand-600">{s.rollNumber || '–'}</td>
                       <td className="px-3 py-3"><div className="flex items-center gap-3"><Avatar name={s.name} size="sm" /><span className="font-bold text-ink group-hover:text-brand-700">{s.name}</span></div></td>

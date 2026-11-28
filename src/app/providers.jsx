@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from '@/context/AuthContext';
 
@@ -22,6 +22,15 @@ class ErrorBoundary extends React.Component {
 }
 
 export default function Providers({ children }) {
+  useEffect(() => {
+    // iOS Safari ignores user-scalable=no, so block pinch gestures explicitly
+    const stop = (e) => e.preventDefault();
+    const multi = (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); };
+    document.addEventListener('gesturestart', stop);
+    document.addEventListener('gesturechange', stop);
+    document.addEventListener('touchmove', multi, { passive: false });
+    return () => { document.removeEventListener('gesturestart', stop); document.removeEventListener('gesturechange', stop); document.removeEventListener('touchmove', multi); };
+  }, []);
   return (
     <ErrorBoundary>
       <AuthProvider>

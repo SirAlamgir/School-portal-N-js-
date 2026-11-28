@@ -4,7 +4,19 @@ import Providers from './providers';
 export const metadata = {
   title: 'School Result Manager',
   description: 'Teachers, classes, marks and result cards in one place.',
-  icons: { icon: '/favicon.svg' }
+  icons: { icon: '/favicon.svg', apple: '/icons/icon-192.png' },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, title: 'ResultPro', statusBarStyle: 'black-translucent' },
+  formatDetection: { telephone: false }
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
+  themeColor: '#4433ca'
 };
 
 export default function RootLayout({ children }) {

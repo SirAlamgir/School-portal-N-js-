@@ -18,7 +18,7 @@ const variants = {
   success: 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-lg shadow-emerald-600/20 hover:-translate-y-0.5',
   warn: 'bg-amber-100 text-amber-800 hover:bg-amber-200'
 };
-const sizes = { sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg', md: 'h-10 px-4 text-sm gap-2 rounded-xl', lg: 'h-12 px-6 text-sm gap-2 rounded-xl' };
+const sizes = { sm: 'h-9 sm:h-8 px-3 text-xs gap-1.5 rounded-lg', md: 'h-11 sm:h-10 px-4 text-sm gap-2 rounded-xl', lg: 'h-12 px-6 text-sm gap-2 rounded-xl' };
 
 export function Button({ variant = 'primary', size = 'md', loading, icon: Icon, children, className, disabled, ...p }) {
   return (
@@ -45,7 +45,7 @@ export function IconButton({ icon: Icon, label, tone = 'slate', className, ...p 
     emerald: 'text-emerald-600 hover:bg-emerald-50'
   };
   return (
-    <button title={label} aria-label={label} className={cx('size-8 grid place-items-center rounded-lg transition cursor-pointer', tones[tone], className)} {...p}>
+    <button title={label} aria-label={label} className={cx('size-10 sm:size-8 grid place-items-center rounded-lg transition cursor-pointer active:scale-90', tones[tone], className)} {...p}>
       <Icon className="size-4" />
     </button>
   );
@@ -56,7 +56,7 @@ export function Card({ className, children, hover, ...p }) {
   return (
     <div
       className={cx('bg-white rounded-2xl border border-slate-200/70 shadow-[0_1px_2px_rgba(20,26,74,.04),0_8px_24px_-12px_rgba(20,26,74,.10)]',
-        hover && 'transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-16px_rgba(81,67,229,.30)] hover:border-brand-200', className)}
+        hover && 'transition duration-300 active:scale-[.985] sm:hover:-translate-y-1 hover:shadow-[0_18px_40px_-16px_rgba(81,67,229,.30)] hover:border-brand-200', className)}
       {...p}
     >
       {children}
@@ -132,17 +132,18 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
     <AnimatePresence>
       {open && (
         <motion.div
-          className="modal-root fixed inset-0 z-50 grid place-items-center p-4 bg-ink/50 backdrop-blur-sm overflow-y-auto"
+          className="modal-root fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-ink/50 sm:backdrop-blur-sm overflow-y-auto"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}
         >
           <motion.div
-            className={cx('modal-panel w-full bg-white rounded-3xl shadow-2xl my-8 flex flex-col max-h-[calc(100vh-4rem)]', widths[size])}
-            initial={{ opacity: 0, y: 28, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.97 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            className={cx('modal-panel w-full bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl sm:my-8 flex flex-col max-h-[92dvh] sm:max-h-[calc(100dvh-4rem)]', widths[size])}
+            initial={{ opacity: 0, y: 48 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 32 }}
+            transition={{ type: 'spring', stiffness: 460, damping: 38 }}
           >
+            <div className="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 -mb-1 no-print" />
             {!headerless && (
-              <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-slate-100 no-print">
+              <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-4 sm:pt-5 pb-4 border-b border-slate-100 no-print">
                 <div>
                   <h2 className="text-xl font-bold text-ink">{title}</h2>
                   {subtitle && <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>}
@@ -150,8 +151,8 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
                 <IconButton icon={X} label="Close" onClick={onClose} />
               </div>
             )}
-            <div className="px-6 py-5 overflow-y-auto">{children}</div>
-            {footer && <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/60 rounded-b-3xl flex justify-end gap-2.5 flex-wrap no-print">{footer}</div>}
+            <div className="px-5 sm:px-6 py-5 overflow-y-auto overscroll-contain">{children}</div>
+            {footer && <div className="px-5 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-slate-100 bg-slate-50/60 sm:rounded-b-3xl flex justify-end gap-2.5 flex-wrap no-print">{footer}</div>}
           </motion.div>
         </motion.div>
       )}
@@ -248,7 +249,7 @@ export function PageHeader({ title, subtitle, actions, back }) {
     <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-end justify-between gap-4 flex-wrap mb-6">
       <div>
         {back}
-        <h1 className="text-3xl font-extrabold text-ink">{title}</h1>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">{title}</h1>
         {subtitle && <p className="text-slate-500 mt-1">{subtitle}</p>}
       </div>
       {actions && <div className="flex gap-2.5 flex-wrap">{actions}</div>}
@@ -262,7 +263,7 @@ export function Tabs({ tabs, value, onChange, id = 'tabs' }) {
       {tabs.map((t) => (
         <button
           key={t.key} onClick={() => onChange(t.key)}
-          className={cx('relative px-4 h-10 rounded-xl text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition cursor-pointer', value === t.key ? 'text-white' : 'text-slate-600 hover:text-brand-700')}
+          className={cx('relative px-4 h-11 sm:h-10 rounded-xl text-sm font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition cursor-pointer', value === t.key ? 'text-white' : 'text-slate-600 hover:text-brand-700')}
         >
           {value === t.key && (
             <motion.span layoutId={id} className="absolute inset-0 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-md shadow-brand-600/30" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />

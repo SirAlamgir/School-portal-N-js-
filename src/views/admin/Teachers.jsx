@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { UserPlus, Search, Pencil, KeyRound, Power, Trash2, Eye, Copy, Check, Wand2, Phone, Mail, GraduationCap, BookOpen, Users } from 'lucide-react';
 import api, { errMsg } from '@/lib/api';
+import { useGet } from '@/lib/useGet';
 import { Button, IconButton, Card, Badge, Modal, ConfirmDialog, Field, Input, Avatar, EmptyState, Skeleton, PageHeader, cx } from '@/components/ui';
 import { genPassword, timeAgo, fmtDateTime } from '@/lib/utils';
 
@@ -141,15 +142,13 @@ function Details({ t, onClose }) {
 }
 
 export default function Teachers() {
-  const [list, setList] = useState(null);
+  const [list, load] = useGet('/users', { poll: 30000 });
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('all');
   const [modal, setModal] = useState(null); // {type, t}
   const [creds, setCreds] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const load = () => api.get('/users').then((r) => setList(r.data)).catch((e) => toast.error(errMsg(e)));
-  useEffect(() => { load(); const t = setInterval(() => !document.hidden && load(), 30000); return () => clearInterval(t); }, []);
 
   const shown = useMemo(() => (list || []).filter((t) => {
     const s = statusOf(t);
@@ -200,7 +199,37 @@ export default function Teachers() {
           <EmptyState icon={Users} title={list.length ? 'No teachers match' : 'No teachers yet'} text={list.length ? 'Try a different search or filter.' : 'Add your first teacher to get started.'}
             action={!list.length && <Button icon={UserPlus} onClick={() => setModal({ type: 'form' })}>Add teacher</Button>} />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="md:hidden divide-y divide-slate-100">
+            {shown.map((t) => (
+              <div key={t._id} className={cx('p-4', !t.isActive && 'bg-rose-50/40')}>
+                <div className="flex items-center gap-3">
+                  <Avatar name={t.name} className={!t.isActive ? 'grayscale opacity-60' : ''} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-ink truncate">{t.name}</div>
+                    <div className="text-xs text-slate-400 truncate">{t.email}</div>
+                  </div>
+                  <StatusBadge t={t} />
+                </div>
+                <div className="flex flex-wrap gap-1.5 mt-3">
+                  {t.assignedClasses.map((c) => <Badge key={c._id} tone="brand">Incharge {c.label}</Badge>)}
+                  {t.assignedSubjects.map((x) => <Badge key={x._id} tone="blue">{x.name}</Badge>)}
+                  {!t.assignedClasses.length && !t.assignedSubjects.length && <span className="text-xs text-slate-300">Nothing assigned yet</span>}
+                </div>
+                <div className="flex items-center justify-between mt-3">
+                  <span className="text-xs text-slate-400">Last login: {timeAgo(t.lastLogin)}</span>
+                  <div className="flex">
+                    <IconButton icon={Eye} label="View details" tone="brand" onClick={() => setModal({ type: 'view', t })} />
+                    <IconButton icon={Pencil} label="Edit" onClick={() => setModal({ type: 'form', t })} />
+                    <IconButton icon={KeyRound} label="Reset password" tone="amber" onClick={() => setModal({ type: 'pw', t })} />
+                    <IconButton icon={Power} label={t.isActive ? 'Deactivate' : 'Activate'} tone={t.isActive ? 'rose' : 'emerald'} onClick={() => setModal({ type: 'toggle', t })} />
+                    <IconButton icon={Trash2} label="Delete" tone="rose" onClick={() => setModal({ type: 'delete', t })} />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="overflow-x-auto hidden md:block">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-wider text-slate-400 bg-slate-50/70 border-b border-slate-100">
@@ -214,7 +243,7 @@ export default function Teachers() {
               <tbody>
                 <AnimatePresence initial={false}>
                   {shown.map((t, i) => (
-                    <motion.tr key={t._id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: Math.min(i * 0.03, 0.3) }}
+                    <motion.tr key={t._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: Math.min(i * 0.03, 0.3) }}
                       className={cx('border-b border-slate-100 last:border-0 hover:bg-brand-50/30 transition', !t.isActive && 'bg-rose-50/30')}>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
@@ -253,6 +282,7 @@ export default function Teachers() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
 

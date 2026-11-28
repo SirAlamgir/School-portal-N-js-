@@ -12,5 +12,5 @@ export default function Home() {
     if (booting) return;
     router.replace(!user ? '/login' : user.role === 'admin' ? '/admin' : '/teacher');
   }, [booting, user, router]);
-  return <div className="min-h-screen grid place-items-center"><Spinner className="size-8" /></div>;
+  return <div className="min-h-dvh grid place-items-center"><Spinner className="size-8" /></div>;
 }

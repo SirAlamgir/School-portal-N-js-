@@ -78,9 +78,9 @@ export default function MarksTab({ cls, students, marks, subjects, reload }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-[11px] uppercase tracking-wider text-slate-400 bg-slate-50/70 border-b border-slate-100">
-              <th className="px-5 py-3.5 font-semibold w-16">Roll</th><th className="px-3 py-3.5 font-semibold">Student</th>
+              <th className="px-5 py-3.5 font-semibold w-16 hidden sm:table-cell">Roll</th><th className="px-3 py-3.5 font-semibold">Student</th>
               <th className="px-3 py-3.5 font-semibold">Theory</th>{subject?.practicalMax > 0 && <th className="px-3 py-3.5 font-semibold">Practical</th>}
-              <th className="px-3 py-3.5 font-semibold text-right pr-5">Status</th>
+              <th className="px-3 py-3.5 font-semibold text-right pr-5 hidden sm:table-cell">Status</th>
             </tr></thead>
             <tbody>
               {students.map((s, i) => {
@@ -88,11 +88,11 @@ export default function MarksTab({ cls, students, marks, subjects, reload }) {
                 const done = isDone(v);
                 return (
                   <tr key={s._id} className={cx('border-b border-slate-100 last:border-0 transition', done ? '' : 'bg-amber-50/30')}>
-                    <td className="px-5 py-2.5 font-bold text-brand-600">{s.rollNumber || i + 1}</td>
-                    <td className="px-3 py-2.5"><div className="font-bold text-ink">{s.name}</div><div className="text-xs text-slate-400">s/o {s.fatherName}</div></td>
+                    <td className="px-5 py-2.5 font-bold text-brand-600 hidden sm:table-cell">{s.rollNumber || i + 1}</td>
+                    <td className="px-3 py-2.5"><div className="font-bold text-ink">{s.name}</div><div className="text-xs text-slate-400"><span className="sm:hidden text-brand-600 font-bold">#{s.rollNumber || i + 1} · </span>s/o {s.fatherName}</div></td>
                     <td className="px-3 py-2.5"><MarkInput value={v.theory} max={subject.theoryMax} cell={`theory-${i}`} onChange={(x) => setVal(s._id, 'theory', x)} onEnter={() => (subject.practicalMax > 0 ? focus(`practical-${i}`) : focus(`theory-${i + 1}`))} /></td>
                     {subject.practicalMax > 0 && <td className="px-3 py-2.5"><MarkInput value={v.practical} max={subject.practicalMax} cell={`practical-${i}`} onChange={(x) => setVal(s._id, 'practical', x)} onEnter={() => focus(`theory-${i + 1}`)} /></td>}
-                    <td className="px-3 py-2.5 text-right pr-5">{done ? <Badge tone="green"><CheckCircle2 className="size-3" /> Entered</Badge> : <Badge tone="amber"><CircleDashed className="size-3" /> Pending</Badge>}</td>
+                    <td className="px-3 py-2.5 text-right pr-5 hidden sm:table-cell">{done ? <Badge tone="green"><CheckCircle2 className="size-3" /> Entered</Badge> : <Badge tone="amber"><CircleDashed className="size-3" /> Pending</Badge>}</td>
                   </tr>
                 );
               })}
@@ -101,6 +101,12 @@ export default function MarksTab({ cls, students, marks, subjects, reload }) {
         </div>
         <div className="px-5 py-3 bg-slate-50/70 border-t border-slate-100 text-xs text-slate-500 flex items-center gap-2"><Keyboard className="size-3.5" /> Type a number, or <b>A</b> for absent. Press Enter to jump to the next box.</div>
       </Card>
+
+      {dirty && (
+        <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="md:hidden fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30">
+          <Button icon={Save} loading={busy} onClick={save} className="w-full !h-12 shadow-2xl shadow-brand-600/40">Save {subject?.name} marks</Button>
+        </motion.div>
+      )}
 
       <ConfirmDialog open={Boolean(wantSubject)} onClose={() => setWantSubject(null)} onConfirm={() => { setSubjectId(wantSubject); setWantSubject(null); }} tone="warn" confirmText="Discard & switch"
         title="Unsaved marks" message="You changed some marks in this subject but have not saved them. Switch anyway and lose those changes?" />

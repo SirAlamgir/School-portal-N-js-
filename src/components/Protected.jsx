@@ -18,7 +18,7 @@ export default function Protected({ role, children }) {
   }, [booting, user, wrongRole, router]);
 
   if (booting || !user || wrongRole) {
-    return <div className="min-h-screen grid place-items-center"><Spinner className="size-8" /></div>;
+    return <div className="min-h-dvh grid place-items-center"><Spinner className="size-8" /></div>;
   }
   return <Layout>{children}</Layout>;
 }

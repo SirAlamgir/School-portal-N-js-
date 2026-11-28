@@ -29,7 +29,7 @@ export default function MarkInput({ value, onChange, max, cell, onEnter, disable
         onFocus={(e) => e.target.select()}
         title={over ? `Cannot be more than ${max}` : `Number up to ${max}, or A for absent`}
         className={cx(
-          'mark-input w-20 h-10 text-center rounded-xl border font-bold text-sm outline-none transition disabled:bg-slate-50 disabled:text-slate-400',
+          'mark-input w-[4.5rem] sm:w-20 h-11 sm:h-10 text-center rounded-xl border font-bold text-sm outline-none transition disabled:bg-slate-50 disabled:text-slate-400',
           over ? 'border-rose-400 bg-rose-50 text-rose-700 focus:ring-4 focus:ring-rose-100'
             : absent ? 'border-amber-300 bg-amber-50 text-amber-700 focus:ring-4 focus:ring-amber-100'
               : 'border-slate-200 bg-white text-ink focus:border-brand-400 focus:ring-4 focus:ring-brand-100'

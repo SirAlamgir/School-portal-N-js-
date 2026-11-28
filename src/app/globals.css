@@ -18,12 +18,15 @@
   --color-ink-2: #141a4a;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+button, a, [role=button], label, select { touch-action: manipulation; }
 body {
   font-family: var(--font-sans);
   background: #f5f6fb;
   color: #1e2347;
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
 }
 h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
 
@@ -68,4 +71,16 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0
   .no-print { display: none !important; }
   .modal-root { position: static !important; inset: auto !important; background: none !important; padding: 0 !important; display: block !important; overflow: visible !important; backdrop-filter: none !important; }
   .modal-panel { box-shadow: none !important; max-height: none !important; transform: none !important; width: 100% !important; max-width: none !important; border-radius: 0 !important; overflow: visible !important; opacity: 1 !important; }
+}
+
+/* ---------- mobile: app feel, light on the GPU ---------- */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; } /* stops iOS auto-zoom on focus */
+  .animate-float-a, .animate-float-b, .animate-float-c { animation: none !important; }
+  .bg-animated { animation: none !important; }
+  .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255,255,255,.97); }
+  .dot-grid { background-image: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

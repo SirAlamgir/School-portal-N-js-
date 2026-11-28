@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ClipboardList, CalendarCheck, Wallet, Clock, Megaphone, Library, ArrowUpRight, Lock, AlertTriangle, GraduationCap, BookOpen, Inbox } from 'lucide-react';
-import api from '@/lib/api';
+import { useGet } from '@/lib/useGet';
+import { useNotifications } from '@/components/NotificationBell';
 import { useAuth } from '@/context/AuthContext';
 import { Card, Badge, StatCard, Skeleton, stagger, rise, cx } from '@/components/ui';
 
@@ -19,13 +20,8 @@ const services = [
 
 export default function TeacherDashboard() {
   const { user } = useAuth();
-  const [classes, setClasses] = useState(null);
-  const [alerts, setAlerts] = useState([]);
-
-  useEffect(() => {
-    api.get('/classes').then((r) => setClasses(r.data));
-    api.get('/notifications').then((r) => setAlerts(r.data.alerts));
-  }, []);
+  const [classes] = useGet('/classes');
+  const { alerts } = useNotifications();
 
   const incharge = (classes || []).filter((c) => c.myRole.isIncharge).length;
   const subjects = (classes || []).reduce((a, c) => a + c.myRole.subjectIds.length, 0);
@@ -33,7 +29,7 @@ export default function TeacherDashboard() {
 
   return (
     <>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl bg-animated text-white p-8 sm:p-10 mb-8">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl bg-animated text-white p-6 sm:p-10 mb-6 sm:mb-8">
         <div className="absolute inset-0 dot-grid" />
         <div className="animate-float-b absolute -right-10 -top-16 size-64 rounded-full bg-white/10 blur-2xl" />
         <div className="animate-float-c absolute right-24 bottom-6 size-16 rounded-2xl border border-white/30 bg-white/10 rotate-12 hidden sm:block" />

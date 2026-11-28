@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { Plus, Pencil, Trash2, BookOpen, UserRound } from 'lucide-react';
 import api, { errMsg } from '@/lib/api';
+import { useGet } from '@/lib/useGet';
 import { Button, IconButton, Card, Badge, Modal, ConfirmDialog, Field, Input, Select, EmptyState, Avatar, stagger, rise } from '@/components/ui';
 
 function SubjectForm({ cls, subject, teachers, onClose, onSaved }) {
@@ -43,10 +44,10 @@ function SubjectForm({ cls, subject, teachers, onClose, onSaved }) {
 }
 
 export default function SubjectsTab({ cls, reload }) {
-  const [teachers, setTeachers] = useState([]);
+  const [dir] = useGet('/users/directory');
+  const teachers = dir || [];
   const [modal, setModal] = useState(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { api.get('/users/directory').then((r) => setTeachers(r.data)); }, []);
 
   const remove = async () => {
     setBusy(true);

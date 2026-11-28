@@ -34,13 +34,9 @@ export default function ClassWorkspace() {
 
   const reload = useCallback(async () => {
     try {
-      const { data: c } = await api.get(`/classes/${id}`);
+      const [{ data: c }, st, mk] = await Promise.all([api.get(`/classes/${id}`), api.get(`/students/class/${id}`), api.get(`/marks/class/${id}`)]);
       const manage = isAdmin || c.myRole.isIncharge;
-      const [st, mk, rq] = await Promise.all([
-        api.get(`/students/class/${id}`),
-        api.get(`/marks/class/${id}`),
-        manage ? api.get('/requests/pending', { params: { classId: id } }) : api.get('/requests/mine')
-      ]);
+      const rq = await (manage ? api.get('/requests/pending', { params: { classId: id } }) : api.get('/requests/mine'));
       setCls(c);
       setStudents(st.data);
       setMarks(mk.data);
@@ -75,13 +71,13 @@ export default function ClassWorkspace() {
     <>
       <Link href={backTo} className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-brand-600 mb-4 group"><ArrowLeft className="size-4 group-hover:-translate-x-1 transition" /> {isAdmin ? 'All classes' : 'My classes'}</Link>
 
-      <div className="relative overflow-hidden rounded-3xl bg-animated text-white p-7 sm:p-8 mb-6">
+      <div className="relative overflow-hidden rounded-3xl bg-animated text-white p-5 sm:p-8 mb-5 sm:mb-6">
         <div className="absolute inset-0 dot-grid" />
         <div className="animate-float-b absolute -right-10 -top-14 size-52 rounded-full bg-white/10 blur-2xl" />
         <div className="relative flex flex-wrap gap-6 justify-between items-end">
           <div>
             <div className="text-white/70 text-sm font-medium">Session {cls.session}</div>
-            <h1 className="text-4xl sm:text-5xl font-extrabold mt-1">Class {classLabel(cls)}</h1>
+            <h1 className="text-3xl sm:text-5xl font-extrabold mt-1">Class {classLabel(cls)}</h1>
             <div className="flex gap-2 flex-wrap mt-4">
               {canManage && !isAdmin && <Badge tone="amber"><Crown className="size-3" /> You are the class incharge</Badge>}
               {!canManage && mySubjects.map((s) => <Badge key={s._id} tone="brand" className="!bg-white/20 !text-white !ring-white/30">{s.name} teacher</Badge>)}

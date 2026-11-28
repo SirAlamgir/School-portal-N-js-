@@ -42,7 +42,7 @@ export default function Login() {
   };
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="min-h-screen grid lg:grid-cols-[1.1fr_1fr]">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="min-h-dvh grid lg:grid-cols-[1.1fr_1fr]">
       {/* Brand side */}
       <div className="relative hidden lg:flex flex-col justify-between p-14 text-white overflow-hidden bg-animated">
         <div className="absolute inset-0 dot-grid" />

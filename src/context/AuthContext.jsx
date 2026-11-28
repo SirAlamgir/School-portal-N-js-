@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
+import { clearCache } from '@/lib/useGet';
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -33,6 +34,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
+    clearCache();
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
@@ -41,6 +43,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try { if (user?.role === 'teacher') await api.post('/auth/logout'); } catch { /* ignore */ }
+    clearCache();
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);

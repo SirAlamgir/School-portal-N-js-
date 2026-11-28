@@ -6,14 +6,15 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { Plus, Pencil, Trash2, Users, BookOpen, School, UserCog, Inbox } from 'lucide-react';
 import api, { errMsg } from '@/lib/api';
+import { useGet } from '@/lib/useGet';
 import { Button, IconButton, Card, Badge, Modal, ConfirmDialog, Field, Input, Select, EmptyState, Skeleton, PageHeader, stagger, rise } from '@/components/ui';
 import { classLabel } from '@/lib/utils';
 
 export function ClassForm({ cls, onClose, onSaved }) {
-  const [teachers, setTeachers] = useState([]);
+  const [dir] = useGet('/users/directory');
+  const teachers = dir || [];
   const [f, setF] = useState({ name: cls?.name || '', section: cls?.section || '', session: cls?.session || `${new Date().getFullYear()}-${String(new Date().getFullYear() + 1).slice(2)}`, classTeacher: cls?.classTeacher?._id || '' });
   const [busy, setBusy] = useState(false);
-  useEffect(() => { api.get('/users/directory').then((r) => setTeachers(r.data)); }, []);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   const submit = async (e) => {
@@ -46,11 +47,9 @@ export function ClassForm({ cls, onClose, onSaved }) {
 }
 
 export default function AdminClasses() {
-  const [list, setList] = useState(null);
+  const [list, load] = useGet('/classes');
   const [modal, setModal] = useState(null);
   const [busy, setBusy] = useState(false);
-  const load = () => api.get('/classes').then((r) => setList(r.data)).catch((e) => toast.error(errMsg(e)));
-  useEffect(() => { load(); }, []);
 
   const remove = async () => {
     setBusy(true);

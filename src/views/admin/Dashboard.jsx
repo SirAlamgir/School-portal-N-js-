@@ -4,26 +4,17 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Users, UserCheck, Wifi, UserX, School, GraduationCap, AlertTriangle, ArrowRight, Clock } from 'lucide-react';
-import api from '@/lib/api';
+import { useGet } from '@/lib/useGet';
+import { useNotifications } from '@/components/NotificationBell';
 import { Card, StatCard, PageHeader, Avatar, Badge, Skeleton, EmptyState, stagger, rise } from '@/components/ui';
 import { timeAgo } from '@/lib/utils';
 import { classPath } from '@/components/NotificationBell';
 
 export default function AdminDashboard() {
-  const [teachers, setTeachers] = useState(null);
-  const [classes, setClasses] = useState([]);
-  const [alerts, setAlerts] = useState([]);
-
-  useEffect(() => {
-    const load = () => {
-      api.get('/users').then((r) => setTeachers(r.data));
-      api.get('/classes').then((r) => setClasses(r.data));
-      api.get('/notifications').then((r) => setAlerts(r.data.alerts));
-    };
-    load();
-    const t = setInterval(() => !document.hidden && load(), 30000);
-    return () => clearInterval(t);
-  }, []);
+  const [teachers] = useGet('/users', { poll: 30000 });
+  const [classesData] = useGet('/classes');
+  const classes = classesData || [];
+  const { alerts } = useNotifications();
 
   if (!teachers) {
     return <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-28" />)}</div>;

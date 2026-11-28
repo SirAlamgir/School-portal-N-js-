@@ -4,13 +4,12 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Users, BookOpen, Crown, ArrowRight, School, Inbox } from 'lucide-react';
-import api from '@/lib/api';
+import { useGet } from '@/lib/useGet';
 import { Card, Badge, PageHeader, EmptyState, Skeleton, stagger, rise } from '@/components/ui';
 import { classLabel } from '@/lib/utils';
 
 export default function ResultClasses() {
-  const [list, setList] = useState(null);
-  useEffect(() => { api.get('/classes').then((r) => setList(r.data)); }, []);
+  const [list] = useGet('/classes');
 
   return (
     <>
